@@ -19,6 +19,7 @@ const User = require("./models/user.js");
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const aiRouter = require("./routes/ai.js");
 
 //const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 const dbUrl = process.env.ATLASDB_URL;
@@ -97,6 +98,7 @@ async function startServer() {
         app.use("/listings", listingsRouter);
         app.use("/listings/:id/reviews", reviewsRouter);
         app.use("/", userRouter);
+        app.use("/api/ai", aiRouter);
 
         app.use((req, res, next) => {
             next(new ExpressError(404, "Page Not Found!"));
@@ -104,6 +106,9 @@ async function startServer() {
 
         app.use((err, req, res, next) => {
             let { statusCode = 500, message = "Something Went Wrong" } = err;
+            if (req.originalUrl.startsWith("/api/")) {
+                return res.status(statusCode).json({ success: false, message });
+            }
             res.status(statusCode).send(message);
         });
 
