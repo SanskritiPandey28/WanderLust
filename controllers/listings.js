@@ -1,8 +1,43 @@
-const Listing  = require("../models/listing");
-module.exports.index = async (req,res)=>{
-  const allListings = await Listing.find({});
-    res.render("index.ejs", {allListings});
-  }
+const Listing = require("../models/listing");
+
+const CATEGORY_FILTERS = {
+  Trending: /\b(trending|popular|luxur\w*|retreat|paradise|oasis)\b/i,
+  Rooms: /\b(room|rooms|loft|apartment|suite|studio|penthouse|brownstone)\b/i,
+  "Iconic Cities": /\b(city|cities|downtown|urban|new york|los angeles|boston|tokyo|amsterdam|miami|florence|dubai|paris|london)\b/i,
+  Mountains: /\b(mountain|mountains|alps|rockies|aspen|banff|verbier|chalet|peak)\b/i,
+  Castles: /\b(castle|castles|fort|palace|chateau|manor|royalty)\b/i,
+  "Amazing Pools": /\b(pool|pools|swimming|infinity pool)\b/i,
+  Camping: /\b(camp|camping|tent|tents|glamping|safari|bonfire)\b/i,
+  Farms: /\b(farm|farms|barn|ranch|countryside|vineyard|vineyards)\b/i,
+  Arctic: /\b(arctic|snow|ice|glacier|polar|winter|ski|ski-in|ski-out)\b/i,
+  Domes: /\b(dome|domes|igloo|geodesic|yurt)\b/i,
+  Boats: /\b(boat|boats|yacht|houseboat|ship|sail|cruise|ferry)\b/i,
+};
+
+module.exports.index = async (req, res) => {
+  const rawCategory =
+    typeof req.query.category === "string" ? req.query.category.trim() : "";
+  const activeCategory = Object.prototype.hasOwnProperty.call(
+    CATEGORY_FILTERS,
+    rawCategory
+  )
+    ? rawCategory
+    : "";
+
+  const filterQuery = activeCategory
+    ? {
+        $or: [
+          { title: CATEGORY_FILTERS[activeCategory] },
+          { description: CATEGORY_FILTERS[activeCategory] },
+          { location: CATEGORY_FILTERS[activeCategory] },
+          { country: CATEGORY_FILTERS[activeCategory] },
+        ],
+      }
+    : {};
+
+  const allListings = await Listing.find(filterQuery);
+  res.render("index.ejs", { allListings, activeCategory });
+};
 
 module.exports.renderNewForm = async (req,res)=>{
 res.render("new.ejs");

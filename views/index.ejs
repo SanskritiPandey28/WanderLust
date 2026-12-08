@@ -38,83 +38,116 @@
         align-items:center;
     }
   </style>
+    <section class="ai-search-section mt-4 mb-2" aria-labelledby="aiSearchHeading">
+        <div class="ai-search-card">
+            <div class="ai-search-header">
+                <span class="ai-badge">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    AI-powered search
+                </span>
+                <h1 id="aiSearchHeading" class="ai-search-title">Where would you like to stay?</h1>
+                <p class="ai-search-subtitle">Describe your ideal stay, and let AI find the right place for you.</p>
+            </div>
+
+            <form id="aiSearchForm" action="#" method="POST" class="ai-search-form">
+                <div class="ai-search-input-group">
+                    <label for="aiSearchInput" class="visually-hidden">Describe your ideal stay</label>
+                    <textarea
+                        id="aiSearchInput"
+                        name="query"
+                        class="form-control ai-search-input"
+                        rows="2"
+                        placeholder="A peaceful cottage in Manali under ₹3,000 with mountain views..."
+                        required
+                    ></textarea>
+                    <button type="submit" class="btn ai-search-btn">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <span>Find my stay</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <%
+      const currentCategory = typeof activeCategory !== "undefined" ? activeCategory : "";
+      const filterItems = [
+        { label: "Trending", icon: "fa-solid fa-fire" },
+        { label: "Rooms", icon: "fa-solid fa-bed" },
+        { label: "Rooms", icon: "fa-solid fa-bed" },
+        { label: "Iconic Cities", icon: "fa-solid fa-mountain-city" },
+        { label: "Mountains", icon: "fa-solid fa-mountain" },
+        { label: "Castles", icon: "fa-brands fa-fort-awesome" },
+        { label: "Amazing Pools", icon: "fa-solid fa-person-swimming" },
+        { label: "Camping", icon: "fa-solid fa-campground" },
+        { label: "Farms", icon: "fa-solid fa-cow" },
+        { label: "Arctic", icon: "fa-solid fa-snowflake" },
+        { label: "Domes", icon: "fa-solid fa-igloo" },
+        { label: "Boats", icon: "fa-solid fa-ship" },
+      ];
+    %>
     <div id="filters">
-        <div class="filter">
-            <div><i class="fa-solid fa-fire"></i></div>
-            <p>Trending</p>
-        </div>
-         <div class="filter">
-            <div><i class="fa-solid fa-bed"></i></div>
-            <p>Rooms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-bed"></i></div>
-            <p>Rooms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain-city"></i></div>
-            <p>Iconic Cities</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain"></i></div>
-            <p>Mountains</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-brands fa-fort-awesome"></i></div>
-            <p>Castles</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></div>
-            <p>Amazing Pools</p>
-        </div>
-         <div class="filter">
-            <div><i class="fa-solid fa-campground"></i></div>
-            <p>Camping</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-cow"></i></div>
-            <p>Farms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-igloo"></i></div>
-            <p>Domes</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-ship"></i></div>
-            <p>Boats</p>
-        </div>
-        
+        <% for (const item of filterItems) { %>
+            <% const isActive = currentCategory === item.label; %>
+            <a
+                href="<%= isActive ? '/listings' : '/listings?category=' + encodeURIComponent(item.label) %>"
+                class="filter <%= isActive ? 'active-filter' : '' %>"
+                data-category="<%= item.label %>"
+                aria-pressed="<%= isActive ? 'true' : 'false' %>"
+            >
+                <div><i class="<%= item.icon %>"></i></div>
+                <p><%= item.label %></p>
+            </a>
+        <% } %>
+
         <div class="tax-toggle">
             <div class="form-check-reverse form-switch">
-  <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-  <label class="form-check-label" for="switchCheckDefault">Display Total After Taxes</label>
-</div>
+                <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+                <label class="form-check-label" for="switchCheckDefault">Display Total After Taxes</label>
+            </div>
         </div>
     </div>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3"> 
-       <% for(let listing of allListings){%>
-           <div class="card col listing-card" >
-        <a href="/listings/<%= listing._id%>" class="listing-link">
-         
-  <img src="<%= listing.image.url%>" style="height: 20rem;" class="card-img-top" alt="listing image">
-   <div class="card-img-overlay"></div>
-  <div class="card-body">
-    <p class="card-text">
-       <b><%= listing.title %> </b> <br>
-        <%= listing.price.toLocaleString("en-IN") %>/night;
-        <i class = "tax-info"> &nbsp; &nbsp; +18% GST</i>
-    </p>
-  </div>
-        </a>
-        
-</div>
-    <%}%> 
+
+    <% if (currentCategory) { %>
+        <div class="active-filter-bar mt-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="active-filter-summary">
+                Showing <b><%= allListings.length %></b> <%= allListings.length === 1 ? "stay" : "stays" %> in <b><%= currentCategory %></b>
+            </span>
+            <a href="/listings" class="btn btn-sm btn-outline-dark clear-filter-btn">
+                <i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Show all listings
+            </a>
+        </div>
+    <% } %>
+
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+        <% if (allListings.length === 0) { %>
+            <div class="col-12">
+                <div class="no-listings-state text-center py-5 my-2">
+                    <i class="fa-regular fa-compass fa-2x mb-3 text-muted" aria-hidden="true"></i>
+                    <h4>No stays found<%= currentCategory ? ` for "${currentCategory}"` : "" %></h4>
+                    <p class="text-muted mb-3">Try another category or view all available stays.</p>
+                    <a href="/listings" class="btn ai-search-btn">View all listings</a>
+                </div>
+            </div>
+        <% } else { %>
+            <% for(let listing of allListings){%>
+                <div class="card col listing-card" >
+                    <a href="/listings/<%= listing._id%>" class="listing-link">
+                        <img src="<%= listing.image.url%>" style="height: 20rem;" class="card-img-top" alt="listing image">
+                        <div class="card-img-overlay"></div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <b><%= listing.title %> </b> <br>
+                                <%= listing.price.toLocaleString("en-IN") %>/night;
+                                <i class = "tax-info"> &nbsp; &nbsp; +18% GST</i>
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            <%}%>
+        <% } %>
     </div>
-    
+
 </body>
  <script>
         let taxSwitch = document.getElementById("switchCheckDefault");
@@ -130,4 +163,3 @@
         }
         })
      </script>
-
